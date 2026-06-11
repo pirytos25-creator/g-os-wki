@@ -1,0 +1,2 @@
+# głosówki
+kurwaaaaaaaaaaaa
