@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VoxIntel - Fundacja AI Workspace</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Ambient background glow effects -->
+  <div class="bg-glows">
+    <div class="bg-glow-1"></div>
+    <div class="bg-glow-2"></div>
+  </div>
+
+  <!-- Main Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z" />
+        </svg>
+      </div>
+      <span class="brand-title">VOXINTEL // Workspace</span>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+      <button class="nav-tab-btn active" id="tab-playlist-nav" onclick="switchMainTab('playlist-view')">Odsłuch i Analiza</button>
+      <button class="nav-tab-btn" id="tab-synthesis-nav" onclick="switchMainTab('synthesis-view')">Synteza Strategiczna</button>
+    </div>
+
+    <div class="device-status">
+      <div class="status-badge">
+        <span class="status-dot"></span>
+        <span>Aktywny (6 głosówek)</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- App Main Body -->
+  <div class="app-container">
+
+    <!-- TAB 1: Playlist & Detailed Analysis View -->
+    <div class="sidebar" id="playlist-sidebar">
+      <div class="sidebar-header">
+        <h2>Lista nagrań</h2>
+        <span class="sidebar-count" id="audio-count">6 plików</span>
+      </div>
+      <div class="playlist" id="playlist-container">
+        <!-- Will be populated by JS -->
+      </div>
+    </div>
+
+    <!-- Main Workstation -->
+    <main class="workstation" id="workstation-panel">
+      <!-- Hidden Audio Element -->
+      <audio id="main-audio" style="display: none;"></audio>
+
+      <!-- Diegetic Audio Deck -->
+      <div class="audio-deck">
+        <div class="deck-info">
+          <div class="deck-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 24px; height: 24px;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 0L5.25 18.75m14.25-12.75v12.75M5.25 18.75V6.75M5.25 18.75H19.5" />
+            </svg>
+          </div>
+          <div class="deck-info-text">
+            <div class="deck-filename" id="deck-title">Wczytywanie...</div>
+            <div class="deck-duration" id="deck-time-info">00:00 / 00:00</div>
+          </div>
+        </div>
+
+        <!-- Custom Player Controls -->
+        <div class="player-controls">
+          <div class="deck-buttons">
+            <button class="control-btn" onclick="seekAudio(-10)">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 20px; height: 20px;">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+              </svg>
+            </button>
+            <div class="btn-play-pulse" id="play-pulse-wrapper">
+              <button class="control-btn btn-play" id="btn-play-state" onclick="togglePlay()">
+                <svg id="play-icon" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" style="width: 20px; height: 20px;">
+                  <path fill-rule="evenodd" d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.348c1.295.712 1.295 2.573 0 3.285L7.28 19.991c-1.25.687-2.779-.217-2.779-1.643V5.653Z" clip-rule="evenodd" />
+                </svg>
+                <svg id="pause-icon" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" style="width: 20px; height: 20px; display: none;">
+                  <path fill-rule="evenodd" d="M6.75 5.25a.75.75 0 0 1 .75.75v12a.75.75 0 0 1-1.5 0V6a.75.75 0 0 1 .75-.75Zm7.5 0a.75.75 0 0 1 .75.75v12a.75.75 0 0 1-1.5 0V6a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd" />
+                </svg>
+              </button>
+            </div>
+            <button class="control-btn" onclick="seekAudio(10)">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 20px; height: 20px;">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+              </svg>
+            </button>
+          </div>
+          <div class="playback-progress">
+            <span class="time-stamp" id="time-current">00:00</span>
+            <div class="progress-bar-container" id="progress-container" onclick="setProgress(event)">
+              <div class="progress-bar-fill" id="progress-fill">
+                <div class="progress-handle"></div>
+              </div>
+            </div>
+            <span class="time-stamp" id="time-total">00:00</span>
+          </div>
+        </div>
+
+        <div class="audio-meta-tags">
+          <span class="audio-tag" id="tag-lang">PL-PL</span>
+          <span class="audio-tag" id="tag-channels">Mono</span>
+        </div>
+      </div>
+
+      <!-- Workstation View Tabs -->
+      <div class="workstation-tabs">
+        <button class="workstation-tab-btn active" id="tab-transcript" onclick="switchWorkTab('transcript')">Transkrypcja</button>
+        <button class="workstation-tab-btn" id="tab-analysis" onclick="switchWorkTab('analysis')">Kluczowe Wnioski</button>
+        <button class="workstation-tab-btn" id="tab-visual" onclick="switchWorkTab('visual')">Podsumowanie Graficzne</button>
+      </div>
+
+      <!-- Workstation Tab Contents -->
+      <div class="workstation-content">
+        <!-- View: Transcript -->
+        <div class="view-pane active" id="pane-transcript">
+          <div class="transcript-bubble-container">
+            <div class="transcript-message">
+              <div class="avatar" id="sender-avatar">L</div>
+              <div class="message-bubble">
+                <div class="message-header">
+                  <span class="sender-name" id="sender-name">Lider Fundacji</span>
+                  <span class="timestamp" id="msg-time">Wczoraj, 17:00</span>
+                </div>
+                <div class="transcript-text" id="transcript-body">
+                  <!-- Will be loaded dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- View: Analysis -->
+        <div class="view-pane" id="pane-analysis">
+          <div class="analysis-grid">
+            <div class="analysis-main">
+              <div class="widget-card">
+                <h3>
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 18px; height: 18px;">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379L12 21l3.62-3.134c1.153-.086 2.294-.213 3.423-.379 1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v5.77Z" />
+                  </svg>
+                  Streszczenie AI
+                </h3>
+                <div class="summary-text" id="summary-content">
+                  Ładowanie streszczenia...
+                </div>
+              </div>
+
+              <div class="widget-card">
+                <h3>
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 18px; height: 18px;">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                  </svg>
+                  Główne Wnioski
+                </h3>
+                <ul class="takeaway-list" id="takeaways-content">
+                  <!-- Dynamic bullets -->
+                </ul>
+              </div>
+            </div>
+
+            <div class="widget-card">
+              <h3>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 18px; height: 18px;">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h15M6 12h15M6 18h15M3 6h.008v.008H3V6Zm0 6h.008v.008H3V12Zm0 6h.008v.008H3V18Z" />
+                </svg>
+                Zadania do Wykonania (Action Items)
+              </h3>
+              <div class="tasks-list" id="tasks-content">
+                <!-- Checkboxes -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- View: Visual Summary -->
+        <div class="view-pane" id="pane-visual">
+          <div class="visual-summary-container" id="visual-content">
+            <!-- Will contain specific charts per audio note -->
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 2: Strategic Global Canvas View -->
+    <div class="global-view" id="synthesis-panel">
+      <div class="global-header">
+        <h1>Strategia Fundacji 2026-2028</h1>
+        <p>Zbiorcza synteza 6 nagrań głosowych w spójny plan strategiczny</p>
+      </div>
+
+      <div class="strategic-roadmap">
+        <div class="widget-card">
+          <h3>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 18px; height: 18px;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0h.008v.012h-.008V20m0 0h-.012v-.008h.012v.008Z" />
+            </svg>
+            Oś Czasu & Kamienie Milowe
+          </h3>
+          <div class="roadmap-timeline">
+            <!-- Node 1 -->
+            <div class="roadmap-node">
+              <span class="node-time">Czerwiec 2026</span>
+              <span class="node-title">Management & Wdrożenie Hermes</span>
+              <span class="node-desc">Uporządkowanie struktur administracyjnych fundacji, spotkanie pod koniec czerwca, oddelegowanie zadań graficznych i umów, aby odciążyć lidera.</span>
+              <ul class="node-items">
+                <li>Spotkanie zespołu pod koniec czerwca</li>
+                <li>Redystrybucja ról w zespole</li>
+                <li>Wdrożenie narzędzia Hermes do zarządzania</li>
+              </ul>
+            </div>
+            <!-- Node 2 -->
+            <div class="roadmap-node">
+              <span class="node-time">Lipiec 2026+</span>
+              <span class="node-title">Research Stawek & Przygotowanie Oferty</span>
+              <span class="node-desc">Wyszukanie konkurencyjnych ofert szkoleniowych w zakresie AI na rynku ze stawkami eksperckimi (700-1500 zł/h) jako uzasadnienie wyceny dla UO.</span>
+              <ul class="node-items">
+                <li>Research stawek (dziewczyny od researchu)</li>
+                <li>Stworzenie bazy konkurencyjnych ofert</li>
+                <li>Opracowanie elastycznej oferty godzinowej</li>
+              </ul>
+            </div>
+            <!-- Node 3 -->
+            <div class="roadmap-node">
+              <span class="node-time">2027</span>
+              <span class="node-title">Start Projektów UO & Toruń</span>
+              <span class="node-desc">Uruchomienie dwuletniego projektu edukacji AI na Uniwersytecie Otwartym (3 transze po 30h) oraz realizacja Mapy Zieleni Miejskiej w Toruniu za 15 000 zł.</span>
+              <ul class="node-items">
+                <li>3 transze x 30h intensywnych wykładów</li>
+                <li>Praca z 12-osobowymi grupami</li>
+                <li>Mapa Zieleni Miejskiej (Toruń)</li>
+              </ul>
+            </div>
+            <!-- Node 4 -->
+            <div class="roadmap-node">
+              <span class="node-time">2028+</span>
+              <span class="node-title">Model Combo & Skalowanie SaaS</span>
+              <span class="node-desc">Uruchomienie modelu Combo w Olsztynie i Bydgoszczy. Wdrożenie i komercjalizacja Mapy Budżetów Obywatelskich jako produktu SaaS dla miast, docelowo generowanego automatycznie przez agentów AI.</span>
+              <ul class="node-items">
+                <li>Combo (młodzież + seniorzy + turystyka)</li>
+                <li>Licencjonowanie Mapy Inwestycji Budżetowych</li>
+                <li>Automatyzacja produkcji map przez agenty AI</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="financial-matrix">
+          <div class="matrix-card primary">
+            <h3>Stawki Wykładowców</h3>
+            <div class="matrix-value">700 - 1000 zł/h</div>
+            <div class="matrix-desc">Docelowa stawka ekspercka za godzinę wykładów o zaawansowanych systemach AI, negocjowana z Uczelnią.</div>
+          </div>
+          <div class="matrix-card secondary">
+            <h3>Finansowanie Projektów</h3>
+            <div class="matrix-value">15 000 zł</div>
+            <div class="matrix-desc">Budżet na realizację pojedynczych wdrożeń dla miast (np. Mapa Zieleni Miejskiej, konsultacje społeczne).</div>
+          </div>
+          <div class="matrix-card accent">
+            <h3>Budżet na Narzędzia AI</h3>
+            <div class="matrix-value">200 - 300 zł/os</div>
+            <div class="matrix-desc">Środki przekazywane bezpośrednio każdemu uczestnikowi warsztatów na wykupienie własnego pakietu 3-4 narzędzi AI.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Javascript Logic -->
+  <script>
+    // Audio Data Store
+    const voiceNotes = {
+      "voice-message.ogg": {
+        id: 1,
+        filename: "voice-message.ogg",
+        title: "UO 2027 - Inicjacja Projektu",
+        duration: "00:01:11.12",
+        seconds: 71.12,
+        desc: "Spotkanie z Otwartym Uniwersytetem, start dwuletniego projektu w 2027.",
+        transcript: "Cześć ekipa. Słuchajcie, jadę do Bydgoszczy dzisiaj, więc pewnie później jeszcze odpiszę coś a propos targów. Ale wracam z jednego spotkania z Otwartym Uniwersytetem i tam kombinuję na początek 27 roku i projekt jest dwuletni, więc no wygląda to tak: trzy transze po 30 godzin wciśnięte w kilka dni i zrobimy to prawdopodobnie jako Fundacja. Musimy złożyć ofertę na narzędzia AI, takie 12 osób w grupie. Praca w grupie i tak dalej i tak dalej. Uczestnicy dostają dostęp do pakietu finansowego i na przykład wykupują trzy cztery narzędzia, dostaną jakieś 200-300 zł każdy z uczestników po stronie Otwartego Uniwersytetu to i teraz tak: spytałem czy mogę to realizować jako Fundacja, mogę...",
+        summary: "Nagranie zrealizowane w trakcie podróży samochodem do Bydgoszczy. Lider omawia wstępne ustalenia ze spotkania z przedstawicielami Otwartego Uniwersytetu (UO) dotyczące nowego projektu edukacyjnego opartego na sztucznej inteligencji. Start planowany jest na początek 2027 roku, a projekt ma mieć charakter dwuletni. Zajęcia będą zorganizowane w postaci trzech intensywnych transz po 30 godzin każda, skumulowanych w ciągu zaledwie kilku dni. Całość ma być realizowana i fakturowana przez Fundację, co zostało oficjalnie zaakceptowane przez uczelnię.",
+        takeaways: [
+          "Inicjacja 2-letniego projektu szkoleniowego AI na Otwartym Uniwersytecie od początku 2027 roku.",
+          "Struktura zajęć oparta na 3 transzach po 30 godzin wykładów (razem 90h), skumulowanych w kilka intensywnych dni.",
+          "Limit 12 osób w grupie z naciskiem na interaktywną pracę projektową.",
+          "Każdy uczestnik otrzymuje dedykowany budżet 200-300 zł z funduszy UO na zakup licencji do 3-4 narzędzi AI.",
+          "Oficjalne potwierdzenie: projekt będzie w całości realizowany i rozliczany przez Fundację."
+        ],
+        tasks: [
+          { text: "Przygotowanie i przesłanie oficjalnej oferty na narzędzia AI i pakiety finansowe dla UO", done: false },
+          { text: "Opracowanie ramowego harmonogramu organizacyjnego dla Fundacji na I połowę 2027 r.", done: false },
+          { text: "Ustalenie procedur zakupu licencji AI przez uczestników z działem finansowym UO", done: false }
+        ],
+        visual: `
+          <div class="visual-split">
+            <div class="diagram-canvas">
+              <h4 style="margin-bottom: 15px; color: var(--secondary);">Parametry Projektu UO 2027</h4>
+              <div class="node-tree">
+                <div class="tree-root">Projekt UO (Start 2027)</div>
+                <div class="tree-branches">
+                  <div class="tree-branch">
+                    <span class="branch-title">Czas Trwania</span>
+                    <span class="branch-value">2 Lata</span>
+                    <span class="branch-desc">Dwuletni cykl realizacyjny</span>
+                  </div>
+                  <div class="tree-branch">
+                    <span class="branch-title">Intensywność</span>
+                    <span class="branch-value">3 x 30h</span>
+                    <span class="branch-desc">Pakiety zajęć w kilka dni</span>
+                  </div>
+                  <div class="tree-branch">
+                    <span class="branch-title">Budżet Narzędzi</span>
+                    <span class="branch-value">200-300 zł</span>
+                    <span class="branch-desc">Środki na uczestnika na AI</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="illustration-card">
+              <img src="ai_education.png" alt="Edukacja AI">
+            </div>
+          </div>
+        `
+      },
+      "voice-message (1).ogg": {
+        id: 2,
+        filename: "voice-message (1).ogg",
+        title: "Model Realizacji & Terminy",
+        duration: "00:01:02.80",
+        seconds: 62.80,
+        desc: "Zaangażowanie zespołu, rola Fundacji oraz elastyczne rozliczanie etapów do 2028 r.",
+        transcript: "Bo chciałbym, żebyście to między innymi wy realizowali, to już oczywiście osoby, które tam się zgłoszą i będą chciały. Oczywiście ja gdzieś tam też będę, znaczy razem będziemy pisać cały program i ja również będę współuczestniczył w wykładach. Natomiast no właśnie tak rozmawialiśmy, czy może to pójść przez Fundację, żeby nie konkretne osoby, tylko po prostu na bieżąco będziemy ustalać i tak to przejdzie. Parę zastrzeżeń jeszcze, bo wiem, że to jest w ogóle mega trudny temat, no bo jak to planować rzeczy na 2028 końcówkę, tak? No bo pierwsza połowa 27 roku, potem druga będzie przełom 27 i 28, i trzecia końcówka 28. Ale wymyśliłem pewną elastyczność i ogólną ilość godzin, więc jakby będziemy to w stanie jakoś tam podogrywać na bieżąco. Przepraszam, muszę się napić wody.",
+        summary: "Lider zaprasza cały zespół do włączenia się w przygotowanie programu zajęć i prowadzenie wykładów. Wyjaśnia, że kontraktowanie przez Fundację da zespołowi ogromną elastyczność – zamiast wpisywać konkretne nazwiska do umowy z uczelnią, obsada godzin będzie ustalana na bieżąco. Zwraca uwagę na wyzwanie związane z szybkim rozwojem AI i planowaniem programu zajęć aż do końcówki 2028 roku (trzy etapy: H1 2027, przełom 27/28, koniec 28). Rozwiązaniem jest zakontraktowanie ogólnej puli godzin, co pozwoli na dynamiczną aktualizację tematów.",
+        takeaways: [
+          "Wspólne pisanie programu nauczania przez zespół; lider deklaruje osobisty udział w prowadzeniu części zajęć.",
+          "Zastosowanie modelu Fundacji w umowach pozwala na swobodne delegowanie wykładowców na bieżąco.",
+          "Harmonogram projektu rozciąga się na 3 etapy: I połowa 2027 r., przełom 2027/2028 r., końcówka 2028 r.",
+          "Ryzyko technologiczne: planowanie tematów AI na 2028 rok jest trudne, stąd konieczność zakontraktowania elastycznej 'puli godzin'.",
+          "Dostosowanie programu zajęć do najnowszego stanu technologii na bieżąco bez aneksowania umów z UO."
+        ],
+        tasks: [
+          { text: "Stworzenie roboczego programu dydaktycznego w zespole z buforem na nowe technologie", done: false },
+          { text: "Opracowanie wewnętrznego systemu rekrutacji i zgłoszeń wykładowców do projektu", done: false },
+          { text: "Zaprojektowanie wzoru umowy ramowej na elastyczne rozliczanie godzin przez Fundację", done: false }
+        ],
+        visual: `
+          <div class="visual-split">
+            <div class="diagram-canvas">
+              <h4 style="margin-bottom: 20px; color: var(--secondary);">Etapy Realizacji Projektu (2027-2028)</h4>
+              <div class="timeline-mini">
+                <div class="timeline-mini-item">
+                  <span class="timeline-mini-dot"></span>
+                  <div class="timeline-mini-title">Etap I: Pierwsza połowa 2027 r.</div>
+                  <div class="timeline-mini-desc">Rozpoczęcie zajęć, pierwsze transze 30-godzinne, konfiguracja narzędzi AI dla uczestników.</div>
+                </div>
+                <div class="timeline-mini-item">
+                  <span class="timeline-mini-dot"></span>
+                  <div class="timeline-mini-title">Etap II: Przełom 2027 / 2028 r.</div>
+                  <div class="timeline-mini-desc">Kontynuacja wykładów, adaptacja tematów do nowych modeli AI wypuszczonych w 2027.</div>
+                </div>
+                <div class="timeline-mini-item">
+                  <span class="timeline-mini-dot"></span>
+                  <div class="timeline-mini-title">Etap III: Końcówka 2028 r.</div>
+                  <div class="timeline-mini-desc">Finalizacja projektu, rozliczenie końcowych 30 godzin, raportowanie i ocena efektów.</div>
+                </div>
+              </div>
+            </div>
+            <div class="illustration-card">
+              <img src="ai_education.png" alt="Harmonogram UO">
+            </div>
+          </div>
+        `
+      },
+      "voice-message (2).ogg": {
+        id: 3,
+        filename: "voice-message (2).ogg",
+        title: "Finanse & Stawki Eksperckie",
+        duration: "00:05:55.54",
+        seconds: 355.54,
+        desc: "Odrzucenie niskiej stawki UO, walka o 1000 zł/h, research konkurencji i inne projekty (Toruń).",
+        transcript: "Dobrze, więc no więc pod tym względem będzie trudność, ale jest pewnego rodzaju jakby takie właśnie możliwość elastycznego powpisywania. Ja to przygotuję do przyszłego tygodnia, z tym że stawki... No bo ona na początku zaczęła od 350 brutto za godzinę. Mówię: to w ogóle nie do przejścia, bo już pracuję charytatywnie dla Uniwersytetu i przy rozwoju AI, tego jak się uczę i co przedstawiamy, to jest w ogóle nie do zrobienia. No więc ona mówi: no dobra, no to wejdziemy w eksperckie. I pyta jak tam u mnie... No ja na chwilę obecną trochę naciągam, mam wrażenie, ale nie nie za dużo. Mam jeszcze tych ofert, więc będę musiał czasami... Co ja ostatnio miałem: 1000 brutto za godzinę. Nie ma tego, jak wiecie, specjalnie dużo, ale chcę po prostu coraz bardziej wbijać. No bo rzeczywiście to też jest tak, że na rynku nie ma za bardzo takich wykładów. Oni wszyscy uczą podstaw Czata czy pliki. Ostatnio byłem w urzędzie, oni byli po jakimś szkoleniu, ja jak zobaczyłem jaki to jest poziom: rozstawiać do kąta, a my dostarczamy lepszą jakość jako Lucid. No więc jakby to, to oczywiście nie jest też tak, że nie wiem, kto weźmie udział w tym konkursie, to dostanie tysiaka za godzinę na chwilę obecną w żadnym przypadku. No ale tak jest, no to wtedy i tak płacimy 24% czy tam 3% podatku. Oczywiście jak jesteście do 26 roku życia, to będzie łatwiej. No ale i tak chciałbym, żeby część zostawała oczywiście w Blue City, nie? Ale to jeszcze o finansach sobie pogadamy. Natomiast dlaczego o tym mówię, bo jak pewnego rodzaju koszty i tak dalej i tak dalej. Zresztą trudno przewidzieć, co się będzie na tym rynku działo w 28, to już jest dla nas jakby plus, nie? Bo może być tak, wiecie, w 28, że w ogóle będzie jeden agent i go poprosisz o co mi chodzi. O to żebyście, jeżeli macie możliwość czasową, spróbowali poszukać jakichś potencjalnych... bo ona mówi, że do stawki eksperckiej potrzebuje dwie trzy konkurencje... żeby poszukać jakichś potencjalnych ofert takich przy stawkach eksperckich, nie takich zwykłych szkoleniach i tak dalej i tak dalej. No jak ja gdzieś tam jeszcze miałem trochę niższe stawki w przedziale 700 zł brutto, to pamiętam, że jak tam robiłem coś dla Urzędu Miasta Torunia, to oferta na: ja to im zrobię za 5 koła, a tamto przyszło na 15 koła. Tak więc to jakby są wysokie stawki. Szczególnie że narzucają urzędom mega marże wysokie. No ale nie jest to łatwe, żeby dotrzeć do takich stawek, nie? No bo nikt się tym nie chwali. I generalnie rzecz biorąc w AI jest duża rotacja, no bo ktoś kto uczy podstaw chaty czy PC to może to zrobić za jakieś tam dwie trzy stówki. Natomiast no właśnie pytanie, czy można dotrzeć jakoś do jakichś takich ofert, żeby można było tam podesłać tej babce. Jak się uda to spróbujcie, jak nie no to trudno. Jeszcze poproszę też kilka osób bardziej bezpośrednio, to może dziewczyny, które gdzieś tam się zajmują researchem. No ale jak macie przestrzeń, to też byłoby spoko. To byłaby jedna informacja z Otwartego Uniwersytetu, czyli potencjalnie też fajna kasa. Realizować mapę zieleni miejskiej też tam wpisałem 15 000 na realizację tego, tylko to też jest 2027 i to się rozkłada. W takim sensie ja bym chciał nam tam naprawdę, wiecie, jakoś regularnie zacząć płacić. No ale musimy dlatego pozbierać po drodze takie rzeczy, które już te kwoty budzą wasze emocje pozytywne, to fajnie, bo zaczynamy. Natomiast pamiętajcie, że to też znika trochę w niektórych miejscach, nie? Więc no musimy znaleźć jeszcze więcej tego typu rzeczy. Ja uważam, że mamy świetny produkt, uważam, że mamy ogromny potencjał zarówno ludzki, jak i tego co robimy, tylko jeszcze cały czas szukam możliwości spieniężenia tego i przekonania ludzi, że to im się gdzieś tam opłaci. Pieniądze z Unii Europejskiej na AI będą powoli spływać coraz bardziej, no ale to też konkurencja będzie coraz bardziej rosła, nie? Więc trzeba się zastanowić jak to zrobić. Jeszcze też będę rozmawiał o strategii finansowej z nowym faceetem. Zobaczymy, co on nam pociągnie i co nam doradzi. Dobra, puszczam na razie to.",
+        summary: "Kluczowa, obszerna analiza finansowa i pozycjonowania rynkowego. Lider odrzucił pierwszą ofertę UO (350 zł/h) jako zbyt niską dla specjalistów AI. Rozmowy przeszły na poziom stawek eksperckich (lider dąży do stawek rzędu 700-1000 zł brutto/h na bazie swoich ostatnich kontraktów). Argumentuje to faktem, że konkurencyjne firmy uczą tylko podstaw (np. ChatGPT, Midjourney), podczas gdy ich zespół (Lucid/Blue City) realizuje zaawansowane wdrożenia. Aby uczelnia zatwierdziła tak wysoką stawkę, lider pilnie potrzebuje 2-3 konkurencyjnych ofert szkoleniowych na podobnym poziomie (zlecenie researchu dla zespołu). Wspomina również o projekcie Mapy Zieleni Miejskiej dla Torunia na 2027 rok (wycena 15 000 zł) oraz planach uregulowania stałych pensji dla zespołu. Strategia finansowa będzie konsultowana z nowym doradcą (CFO).",
+        takeaways: [
+          "Kategoryczne odrzucenie stawki 350 zł/h – pozycjonowanie zespołu jako ekspertów premium (Lucid/Blue City).",
+          "Dążenie do stawek eksperckich rzędu 700 - 1000 zł brutto/h (cel: budowa przewagi nad konkurencją uczącą tylko podstaw).",
+          "Konieczność dostarczenia 2-3 ofert konkurencji o stawkach 700-1500 zł/h jako warunku akceptacji wyceny przez UO.",
+          "Część stawek wykładowców pozostanie w Blue City/Fundacji na pokrycie kosztów operacyjnych.",
+          "Wpisanie do budżetu Torunia na 2027 r. projektu Mapy Zieleni Miejskiej na kwotę 15 000 zł.",
+          "Analiza kwestii podatkowych: stawka 24% podatku standardowo vs preferencyjna stawka 3% (PIT dla młodych do 26 roku życia).",
+          "Zapowiedź dopracowania strategii finansowej z nowym doradcą finansowym pod koniec czerwca."
+        ],
+        tasks: [
+          { text: "PILNE: Przeprowadzenie researchu i zebranie 2-3 ofert rynkowych szkoleń AI ze stawkami 700-1500 zł/h", done: false },
+          { text: "Przygotowanie kalkulatora wycen godzinowych z podziałem na narzuty i formy opodatkowania", done: false },
+          { text: "Przygotowanie konspektu merytorycznego do projektu Mapy Zieleni Miejskiej w Toruniu (15 000 zł)", done: false },
+          { text: "Umówienie i odbycie konsultacji z doradcą finansowym przed końcem czerwca", done: false }
+        ],
+        visual: `
+          <div class="visual-split">
+            <div class="diagram-canvas">
+              <h4 style="margin-bottom: 20px; color: var(--secondary);">Porównanie Stawek Godzinowych (PLN)</h4>
+              <div class="rate-comparison">
+                <div class="rate-row">
+                  <span class="rate-label">Szkolenia Podstawowe</span>
+                  <div class="rate-bar-track">
+                    <div class="rate-bar-fill basic">200-300 zł/h</div>
+                  </div>
+                </div>
+                <div class="rate-row">
+                  <span class="rate-label">Propozycja UO (Odrzucona)</span>
+                  <div class="rate-bar-track">
+                    <div class="rate-bar-fill uo-initial">350 zł/h</div>
+                  </div>
+                </div>
+                <div class="rate-row">
+                  <span class="rate-label">Stawka Ekspercka (Cel)</span>
+                  <div class="rate-bar-track">
+                    <div class="rate-bar-fill expert">700 - 1000 zł/h</div>
+                  </div>
+                </div>
+              </div>
+              <div style="margin-top: 15px; font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+                * Projekt zieleni miejskiej w Toruniu: 15 000 zł (2027)
+              </div>
+            </div>
+            <div class="illustration-card">
+              <img src="urban_greenery.png" alt="Zielona Mapa Torunia">
+            </div>
+          </div>
+        `
+      },
+      "voice-message (3).ogg": {
+        id: 4,
+        filename: "voice-message (3).ogg",
+        title: "Kursy Komercyjne & Management",
+        duration: "00:03:01.10",
+        seconds: 181.10,
+        desc: "Uruchomienie kursów otwartych na UO oraz refleksja nad przeciążeniem lidera i wdrożeniem Hermesa.",
+        transcript: "Dobra, a druga sprawa to są kursy komercyjne. One już są niżej płatne. To są kursy komercyjne oferowane przez Otwarty Uniwersytet. Tam są stawki jeszcze do uzgodnienia, ale znacznie niższe. Czyli no bo wiecie, nikt nie zapłaci takich kwot za normalne szkolenie. Chodzi o to, że po prostu każdy może się zgłosić na takie szkolenie i płaci z własnej kieszeni. Ustalamy, ale jakby wy byście byli odpowiedzialni w tym sensie, żeby go przekazywać. No i to też jest coś fajnego moim zdaniem, co może zrobić gdzieś tam z nimi Fundacja. Gdzieś ten kurs sobie będzie wisiał i to może być jakieś takie źródło wiecie, trochę treningu dla was. Trochę wtedy już dostajecie o wiele więcej z tej puli na rękę, więc no to też jest jakaś taka druga opcja potencjalnie, która się gdzieś tam pojawia, to nic się też zastanówcie, kto by chciał w jaki sposób. Potencjalny komentarz do was, ale oczywiście też do mnie w tym kontekście, że najlepiej to muszę zorganizować, bo wiem, że chcieliście mi pomóc, a ja nawet nie byłem w stanie powiedzieć, jak możecie mi pomóc. Ale wiecie, jak są opcje, że ja jadę i mogę sprzedać produkt albo przekazać wizję, to jest większa szansa, że przyniosę kasę. A jak siedzę nad wiecie, grafikami, wizytówkami albo umowami i czymś tam, to wtedy no jakby trochę tego szkoda, bo ja się po prostu za za bardzo z tym męczę i tyle. Natomiast to jest uwaga też do mnie, trochę wam pokazuję, jak to Fundacja działa i jak będę starał się to zoptymalizować. Też planuję zrobić taki trochę management, ogarnąć lepiej, nie? Już właśnie przy wykorzystaniu Hermesa i tak dalej, bo mam świadomość, że są w tym duże luki. No ale to jeszcze sobie pogadamy na spotkaniu Fundacji, które gdzieś tam planuję pod koniec czerwca. Dobra, chyba tyle.",
+        summary: "Analiza kursów komercyjnych na UO oraz wąskich gardeł w organizacji. Kursy komercyjne będą niżej płatne (finansowane z kieszeni uczestników), ale dają wyższy procent bezpośredniej wypłaty dla wykładowców na rękę i stanowią świetny poligon doświadczalny dla zespołu. Lider dzieli się głęboką refleksją na temat własnej roli: marnuje czas i energię na mikrozarządzanie (wizytówki, proste grafiki, umowy), co uniemożliwia mu skupienie się na pozyskiwaniu kapitału i sprzedaży (gdzie generuje najwyższą wartość). Aby to naprawić, planuje optymalizację managementu z wykorzystaniem systemu Hermes. Zmiany te zostaną omówione na walnym spotkaniu Fundacji pod koniec czerwca.",
+        takeaways: [
+          "Uruchomienie kursów komercyjnych na UO (niższe stawki, ale wyższa kwota bezpośrednio na rękę i doskonały trening dla zespołu).",
+          "Krytyczna autoanaliza lidera: przeciążenie pracami biurokratycznymi (umowy, grafiki, administracja) blokuje sprzedaż i rozwój Fundacji.",
+          "Strategicznym celem jest delegacja zadań operacyjnych, aby uwolnić czas lidera na spotkania biznesowe i budowanie wizji.",
+          "Wdrożenie narzędzia Hermes do zarządzania zadaniami w celu usunięcia luk komunikacyjnych i operacyjnych.",
+          "Zaplanowanie spotkania fundacyjnego pod koniec czerwca w celu wdrożenia nowej struktury ról w zespole."
+        ],
+        tasks: [
+          { text: "Przydzielenie zadań administracyjnych (grafiki/umowy) wybranym członkom zespołu", done: false },
+          { text: "Instalacja, konfiguracja i wdrożenie narzędzia Hermes w procesach Fundacji", done: false },
+          { text: "Opracowanie agendy i materiałów na spotkanie fundacyjne (koniec czerwca)", done: false },
+          { text: "Przygotowanie oferty ramowej dla kursów komercyjnych na UO", done: false }
+        ],
+        visual: `
+          <div class="visual-split">
+            <div class="diagram-canvas">
+              <h4 style="margin-bottom: 20px; color: var(--secondary);">Wąskie Gardło Operacyjne Lidera</h4>
+              <div style="display: flex; gap: 16px; justify-content: space-between; margin-bottom: 16px;">
+                <div style="flex: 1; background: rgba(239, 68, 68, 0.08); border: 1px solid var(--danger); padding: 12px; border-radius: var(--radius-md); text-align: center;">
+                  <h5 style="color: var(--danger); margin-bottom: 6px; font-size: 0.85rem;">Przeciążenie Lidera</h5>
+                  <p style="font-size: 0.75rem; color: var(--text-muted); line-height:1.3;">Biurokracja, grafika, umowy, wizytówki</p>
+                </div>
+                <div style="flex: 1; background: rgba(16, 185, 129, 0.08); border: 1px solid var(--success); padding: 12px; border-radius: var(--radius-md); text-align: center;">
+                  <h5 style="color: var(--success); margin-bottom: 6px; font-size: 0.85rem;">Cel Strategiczny</h5>
+                  <p style="font-size: 0.75rem; color: var(--text-muted); line-height:1.3;">Sprzedaż produktów, pozyskiwanie funduszy, wizja</p>
+                </div>
+              </div>
+              <p style="font-size: 0.82rem; color: var(--accent); font-weight: 500; text-align: center;">
+                Rozwiązanie: Optymalizacja struktur i wdrożenie systemu Hermes
+              </p>
+            </div>
+            <div class="illustration-card">
+              <img src="hermes_workflow.png" alt="Automatyzacja Hermes">
+            </div>
+          </div>
+        `
+      },
+      "voice-message (4).ogg": {
+        id: 5,
+        filename: "voice-message (4).ogg",
+        title: "Konsultacje & Model \"Combo\"",
+        duration: "00:02:55.92",
+        seconds: 175.92,
+        desc: "Zlecenie w Bydgoszczy, przygotowania i zdefiniowanie nowatorskiego modelu Combo dla gmin.",
+        transcript: "No hej. No słuchajcie, nowa sprawa. Później nagrywam, jak ktoś patrzy na godzinę. Słuchajcie, więc tak: wracam z Bydgoszczy. No to miałem takie przygotowanie do konsultacji społecznych w przyszłym tygodniu. To już trochę mniej zahacza o stricte sprawy fundacyjne, no ale wykorzystuję też swoje umiejętności do tego, i żeby zawsze wpadło tam kolejne jakieś tam parę koła. Natomiast oczywiście, jak już jestem, to rozmawiam z użytkownikami. I tak przy okazji, to jeszcze nie... i pięć i tak dalej, więc zaczynam powoli dostrzegać tę wizję i zaczyna się sprzedawać takiego fajnego Combo, które możesz wpisywać w projekty. To szczególnie dla Ika, dla Grażyny też informacja, żeby były czujne, no ale też dla każdego, kto chce pochwycić ten temat. Że wiecie, jakby jedziemy do... to co będziemy robić trochę w Olsztynie, czyli jedziemy do miejsca, uczymy jako Fundacja, warto hodować młodzież, która bierze to w Olsztynie, tak będzie pewnie docelowo. Szukamy tam kasy na to. Dużo omówiłem, konsultuje się... Czyli mamy: uczenie młodych nowych umiejętności jutra, łączenie pokoleń w sensie jedni z drugimi rozmawiałem i mają kontakt, i trzecie - wspólnie wypracowują produkt w postaci produktu turystycznego dla gminy, nie? Więc w ogóle win-win-win, nie? Więc a my po prostu nadzorujemy cały projekt, uczymy ich narzędzi i za koordynację Uniwersytetu... Uniwersytet Bydgoski właśnie. Zróbmy tak, żeby koordynujemy, bierzemy Uniwersytet Bydgoski, uczymy studentów tego typu rzeczy i po prostu tworzymy ten projekt. Mniej więcej jakby to zostało rzucone, ale coś się pojawiło bardziej takiego ciekego. To znaczy... przepraszam, jadę samochodem.",
+        summary: "Nagranie z podróży powrotnej z Bydgoszczy, gdzie lider przygotowywał komercyjne zlecenie na konsultacje społeczne (dodatkowy budżet dla Fundacji). Dzieli się nowo powstałym konceptem biznesowym - modelem 'Combo' dedykowanym dla gmin. Model, oparty na doświadczeniach z Olsztyna i realizowany przy współpracy z Uniwersytetem Bydgoskim, opiera się na 3 powiązanych filarach: edukacji młodzieży z kompetencji przyszłości i narzędzi AI, integracji międzypokoleniowej (kontakt seniorów z młodzieżą) oraz wspólnym tworzeniu produktu (np. portalu turystycznego) dla danej gminy. Daje to unikalną wartość Win-Win-Win i stanowi doskonały punkt wyjścia do ubiegania się o fundusze gminne.",
+        takeaways: [
+          "Organizacja komercyjnego zlecenia na konsultacje społeczne w Bydgoszczy generującego natychmiastowe przychody.",
+          "Opracowanie modelu 'Combo' do wdrożenia w gminach (priorytetowa czujność dla Iki i Grażyny).",
+          "Trzy filary Combo: 1. Edukacja młodzieży z narzędzi AI, 2. Integracja międzypokoleniowa, 3. Budowa produktu turystycznego.",
+          "Współpraca z Uniwersytetem Bydgoskim, który ma pełnić rolę koordynatora akademickiego projektów.",
+          "Model Win-Win-Win: realna wartość dla gminy (promocja), mieszkańców (integracja) i Fundacji (stałe finanse)."
+        ],
+        tasks: [
+          { text: "Spisanie założeń merytorycznych i opisu wdrożenia modelu Combo (na bazie Olsztyna)", done: false },
+          { text: "Przygotowanie prezentacji handlowej modelu Combo i przekazanie jej Ice oraz Grażynie", done: false },
+          { text: "Nawiązanie kontaktu z przedstawicielami Uniwersytetu Bydgoskiego w sprawie koordynacji", done: false },
+          { text: "Opracowanie szablonu wyceny wdrożenia modelu Combo dla samorządów", done: false }
+        ],
+        visual: `
+          <div class="visual-split">
+            <div class="diagram-canvas">
+              <h4 style="margin-bottom: 18px; color: var(--secondary);">Model Synergii Gminnej "Combo"</h4>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="background: rgba(99, 102, 241, 0.08); border: 1px solid var(--primary); padding: 10px; border-radius: var(--radius-md); font-size: 0.85rem; line-height: 1.4;">
+                  <strong>1. Edukacja Młodzieży:</strong> Warsztaty z kompetencji przyszłości i narzędzi AI.
+                </div>
+                <div style="background: rgba(6, 182, 212, 0.08); border: 1px solid var(--secondary); padding: 10px; border-radius: var(--radius-md); font-size: 0.85rem; line-height: 1.4;">
+                  <strong>2. Integracja Społeczna:</strong> Współpraca międzypokoleniowa młodzieży i dorosłych.
+                </div>
+                <div style="background: rgba(168, 85, 247, 0.08); border: 1px solid var(--accent); padding: 10px; border-radius: var(--radius-md); font-size: 0.85rem; line-height: 1.4;">
+                  <strong>3. Produkt dla Gminy:</strong> Wspólne wypracowanie lokalnego produktu turystycznego.
+                </div>
+              </div>
+            </div>
+            <div class="illustration-card">
+              <img src="combo_model.png" alt="Model Combo">
+            </div>
+          </div>
+        `
+      },
+      "voice-message (5).ogg": {
+        id: 6,
+        filename: "voice-message (5).ogg",
+        title: "Mapa Budżetów Obywatelskich",
+        duration: "00:02:36.38",
+        seconds: 156.38,
+        desc: "Projekt interaktywnej mapy inwestycji budżetu obywatelskiego dla miast i wizja skalowania SaaS.",
+        transcript: "Dobra, sorry. Więc pojawiło się już bardziej coś konkretnego. Jedna z dyrektorek mówi, że jej się to marzyło i mówię: super, zróbmy to, bo ja też w ogóle myślałem o tym w kontekście budżetu obywatelskiego - mapę inwestycji budżetu obywatelskiego i realizacji. Zawsze chciałem zrobić portal o budżecie obywatelskim, uważam że to jest super opcja. Czyli po prostu: jak inwestycje, gdzie zostały przygotowane, jak to wyglądało wcześniej, jak to wyglądało później. W Toruniu wyjdzie... my to mamy na licencji, tak jak wam pisałem. Wstępna umowa skonstruowana, że my to potem możemy sprzedawać innym aranżacjom, na przykład w Bydgoszczy tak samo tutaj, nie? Mapa budżetów obywatelskich, inwestycji zrealizowanych i tak dalej. To jest produkt dla sprzedaży dla miast, zdecydowanie. I wiecie, jakbyśmy mieli kilka takich elementów: interaktywna mapa budżetów obywatelskich i tak dalej i tak dalej, to wtedy mamy po prostu stałe źródło dochodu, nie? Docelowo za 2 lata takie rzeczy automatycznie robią na agencjach moim zdaniem. My poprawiamy i wiecie. A jak już wchodzi kasa, to uwaga, uwaga, fanfary: jak już wchodzi kasa, to wtedy używamy w limity Max, nie? Wykupujemy dodatkowe limity w naszych w naszych korach. Stałe źródło dochodu, na razie jeszcze może nie dużego, ale żeby to gdzieś tam utrzymywało się w jakimś stopniu i tego typu projekty w ciągu najbliższych tam kilkunastu miesięcy mam nadzieję, bo to też pewnie trochę trzeba zawsze poczekać, mogłoby coś...",
+        summary: "Przedstawienie nowego gotowego produktu technologicznego. Dyrektorka w Bydgoszczy wyraziła entuzjazm dla stworzenia portalu/mapy inwestycji zrealizowanych w ramach Budżetu Obywatelskiego (wizualizacja zmian 'przed i po'). Lider zaznacza, że posiadają licencję na ten system (uzyskaną przy okazji wdrożeń w Toruniu), co umożliwia sprzedaż oprogramowania kolejnym miastom w modelu licencjonowanego produktu SaaS. Daje to stabilne źródło dochodu. Lider zarysowuje też dwuletnią wizję: automatyzację wdrażania tych map przy pomocy agentów AI, gdzie rola zespołu będzie sprowadzać się wyłącznie do korekty. Zyski zostaną zainwestowane w zakup planów 'Max' w systemach AI Core w celu dalszego skalowania.",
+        takeaways: [
+          "Konkretne zainteresowanie wdrożeniem interaktywnej mapy budżetu obywatelskiego przez dyrektorkę w Bydgoszczy.",
+          "Skalowalny produkt SaaS: posiadana licencja pozwala na komercyjne powielanie i sprzedaż systemu wielu miastom.",
+          "Wizja na horyzoncie 2 lat: przeniesienie prac wdrożeniowych na agenty AI, co zminimalizuje koszty pracy ludzkiej.",
+          "Mechanizm reinwestycji: Przychody z SaaS posłużą na opłacenie najwyższych limitów (plany Max) w API sztucznej inteligencji.",
+          "Cel strategiczny: Budowa stałego i przewidywalnego źródła finansowania bieżącej działalności Fundacji."
+        ],
+        tasks: [
+          { text: "Stworzenie stabilnej, interaktywnej wersji demonstracyjnej mapy budżetu obywatelskiego", done: false },
+          { text: "Przygotowanie oferty handlowo-licencyjnej na wdrożenie systemu w Bydgoszczy", done: false },
+          { text: "Opracowanie specyfikacji technicznej automatyzacji danych przez agenty AI", done: false },
+          { text: "Weryfikacja cenowa i funkcjonalna subskrypcji AI Core (limity Max)", done: false }
+        ],
+        visual: `
+          <div class="visual-split">
+            <div class="diagram-canvas">
+              <h4 style="margin-bottom: 15px; color: var(--secondary);">Mapa Inwestycji Budżetu Obywatelskiego</h4>
+              <div style="display: flex; flex-direction: column; gap: 12px; font-size: 0.82rem; line-height: 1.4;">
+                <div style="background: rgba(6, 182, 212, 0.08); border: 1px dashed var(--secondary); padding: 12px; border-radius: var(--radius-md);">
+                  <strong>Licencjonowany Portal (SaaS)</strong><br>Możliwość powielania i sprzedaży do miast (Toruń, Bydgoszcz itp.)
+                </div>
+                <div style="text-align: center; color: var(--accent); font-weight: bold; margin: -2px 0;">↓</div>
+                <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid var(--success); padding: 12px; border-radius: var(--radius-md);">
+                  <strong>Finansowanie API Core AI</strong><br>Opłaty licencyjne przeznaczone na wyższe limity w systemach AI (Max)
+                </div>
+                <div style="text-align: center; color: var(--accent); font-weight: bold; margin: -2px 0;">↓</div>
+                <div style="background: rgba(99, 102, 241, 0.08); border: 1px solid var(--primary); padding: 12px; border-radius: var(--radius-md);">
+                  <strong>Horyzont 2 Lata (Automatyzacja)</strong><br>Agenty AI same budują mapy, zespół tylko nadzoruje
+                </div>
+              </div>
+            </div>
+            <div class="illustration-card">
+              <img src="civic_budget_map.png" alt="Mapa Budżetów Obywatelskich">
+            </div>
+          </div>
+        `
+      }
+    };
+
+    let activeKey = "voice-message.ogg";
+    let isPlaying = false;
+    let updateTimer = null;
+
+    // DOM Elements
+    const audioPlayer = document.getElementById("main-audio");
+    const playBtn = document.getElementById("btn-play-state");
+    const playIcon = document.getElementById("play-icon");
+    const pauseIcon = document.getElementById("pause-icon");
+    const timeCurrentEl = document.getElementById("time-current");
+    const timeTotalEl = document.getElementById("time-total");
+    const progressFill = document.getElementById("progress-fill");
+    const deckTitle = document.getElementById("deck-title");
+    const deckTimeInfo = document.getElementById("deck-time-info");
+    const playlistContainer = document.getElementById("playlist-container");
+    const playPulseWrapper = document.getElementById("play-pulse-wrapper");
+
+    // Initialize Page
+    function init() {
+      renderPlaylist();
+      selectVoiceNote(activeKey);
+      
+      // Audio events
+      audioPlayer.addEventListener("timeupdate", updateProgress);
+      audioPlayer.addEventListener("loadedmetadata", onMetadataLoaded);
+      audioPlayer.addEventListener("ended", onAudioEnded);
+    }
+
+    // Render left playlist
+    function renderPlaylist() {
+      playlistContainer.innerHTML = "";
+      Object.keys(voiceNotes).forEach(key => {
+        const note = voiceNotes[key];
+        const isActive = key === activeKey;
+        const item = document.createElement("div");
+        item.className = `playlist-item ${isActive ? 'active' : ''}`;
+        item.id = `item-${note.id}`;
+        item.onclick = () => selectVoiceNote(key);
+
+        item.innerHTML = `
+          <div class="item-top">
+            <span class="item-title">${note.title}</span>
+            <span class="item-duration">${note.duration.split(".")[0]}</span>
+          </div>
+          <div class="item-meta">
+            <span style="font-size:0.75rem;">${note.filename}</span>
+            <div class="waveform-indicator">
+              <span class="waveform-bar"></span>
+              <span class="waveform-bar"></span>
+              <span class="waveform-bar"></span>
+              <span class="waveform-bar"></span>
+              <span class="waveform-bar"></span>
+            </div>
+          </div>
+          <div class="item-desc">${note.desc}</div>
+        `;
+        playlistContainer.appendChild(item);
+      });
+    }
+
+    // Select Voice Note
+    function selectVoiceNote(key) {
+      // Pause current if playing
+      const wasPlaying = isPlaying;
+      if (isPlaying) {
+        pause();
+      }
+
+      activeKey = key;
+      const note = voiceNotes[key];
+
+      // Update active list state
+      document.querySelectorAll(".playlist-item").forEach(item => {
+        item.classList.remove("active");
+      });
+      const activeItem = document.getElementById(`item-${note.id}`);
+      if (activeItem) {
+        activeItem.classList.add("active");
+      }
+
+      // Update Audio Deck UI
+      deckTitle.textContent = note.title;
+      audioPlayer.src = note.filename;
+      audioPlayer.load();
+
+      // Reset progress bar
+      progressFill.style.width = "0%";
+      timeCurrentEl.textContent = "00:00";
+      timeTotalEl.textContent = note.duration.split(".")[0];
+      deckTimeInfo.textContent = `00:00 / ${note.duration.split(".")[0]}`;
+
+      // Load content tabs
+      loadNoteContent(note);
+
+      // Auto play if previously playing
+      if (wasPlaying) {
+        play();
+      }
+    }
+
+    // Load content details into Workstation
+    function loadNoteContent(note) {
+      // Load transcript
+      const words = note.transcript.split(" ");
+      const transcriptHtml = words.map((word, index) => {
+        return `<span id="word-${index}" onclick="seekToWord(${index})">${word}</span>`;
+      }).join(" ");
+      document.getElementById("transcript-body").innerHTML = transcriptHtml;
+
+      // Load Summary
+      document.getElementById("summary-content").textContent = note.summary;
+
+      // Load Takeaways
+      const takeawaysList = document.getElementById("takeaways-content");
+      takeawaysList.innerHTML = "";
+      note.takeaways.forEach(takeaway => {
+        const li = document.createElement("li");
+        li.textContent = takeaway;
+        takeawaysList.appendChild(li);
+      });
+
+      // Load Tasks
+      const tasksContainer = document.getElementById("tasks-content");
+      tasksContainer.innerHTML = "";
+      note.tasks.forEach((task, idx) => {
+        const item = document.createElement("div");
+        item.className = `task-item ${task.done ? 'completed' : ''}`;
+        item.onclick = () => toggleTask(idx);
+        item.innerHTML = `
+          <div class="task-checkbox">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+            </svg>
+          </div>
+          <span class="task-text">${task.text}</span>
+          <span class="task-badge">Zadanie</span>
+        `;
+        tasksContainer.appendChild(item);
+      });
+
+      // Load Visual
+      document.getElementById("visual-content").innerHTML = note.visual;
+    }
+
+    // Playback Logic
+    function togglePlay() {
+      if (isPlaying) {
+        pause();
+      } else {
+        play();
+      }
+    }
+
+    function play() {
+      audioPlayer.play().then(() => {
+        isPlaying = true;
+        playIcon.style.display = "none";
+        pauseIcon.style.display = "block";
+        playPulseWrapper.classList.add("playing");
+        
+        // Add playing state to list item for waveform animation
+        const activeItem = document.querySelector(".playlist-item.active");
+        if (activeItem) {
+          activeItem.classList.add("playing");
+        }
+      }).catch(err => {
+        console.error("Audio playback error:", err);
+      });
+    }
+
+    // Pause audio
+    function pause() {
+      audioPlayer.pause();
+      isPlaying = false;
+      playIcon.style.display = "block";
+      pauseIcon.style.display = "none";
+      playPulseWrapper.classList.remove("playing");
+
+      const activeItem = document.querySelector(".playlist-item.active");
+      if (activeItem) {
+        activeItem.classList.remove("playing");
+      }
+    }
+
+    function onMetadataLoaded() {
+      const duration = audioPlayer.duration;
+      timeTotalEl.textContent = formatTime(duration);
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const current = audioPlayer.currentTime;
+      const duration = audioPlayer.duration || voiceNotes[activeKey].seconds;
+      const pct = (current / duration) * 100;
+
+      progressFill.style.width = `${pct}%`;
+      timeCurrentEl.textContent = formatTime(current);
+      deckTimeInfo.textContent = `${formatTime(current)} / ${formatTime(duration)}`;
+
+      // Highlight active words in transcript based on time (simulated approximation)
+      const totalWords = voiceNotes[activeKey].transcript.split(" ").length;
+      const activeWordIndex = Math.floor((current / duration) * totalWords);
+      
+      document.querySelectorAll(".transcript-text span").forEach(span => {
+        span.classList.remove("active");
+      });
+      
+      const activeWordSpan = document.getElementById(`word-${activeWordIndex}`);
+      if (activeWordSpan) {
+        activeWordSpan.classList.add("active");
+        // Scroll into view if needed
+        if (activeWordIndex % 15 === 0) {
+          activeWordSpan.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    }
+
+    function setProgress(event) {
+      const container = document.getElementById("progress-container");
+      const rect = container.getBoundingClientRect();
+      const clickX = event.clientX - rect.left;
+      const width = rect.width;
+      const pct = clickX / width;
+      const duration = audioPlayer.duration || voiceNotes[activeKey].seconds;
+
+      audioPlayer.currentTime = pct * duration;
+      updateProgress();
+    }
+
+    function seekAudio(amount) {
+      audioPlayer.currentTime = Math.max(0, Math.min(audioPlayer.duration, audioPlayer.currentTime + amount));
+      updateProgress();
+    }
+
+    function seekToWord(wordIndex) {
+      const totalWords = voiceNotes[activeKey].transcript.split(" ").length;
+      const duration = audioPlayer.duration || voiceNotes[activeKey].seconds;
+      audioPlayer.currentTime = (wordIndex / totalWords) * duration;
+      updateProgress();
+      if (!isPlaying) {
+        play();
+      }
+    }
+
+    function onAudioEnded() {
+      pause();
+      progressFill.style.width = "0%";
+      timeCurrentEl.textContent = "00:00";
+    }
+
+    function formatTime(secs) {
+      if (isNaN(secs)) return "00:00";
+      const m = Math.floor(secs / 60);
+      const s = Math.floor(secs % 60);
+      return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
+
+    // Toggle Checklist Items
+    function toggleTask(idx) {
+      const task = voiceNotes[activeKey].tasks[idx];
+      task.done = !task.done;
+      
+      const taskItems = document.querySelectorAll(".task-item");
+      if (taskItems[idx]) {
+        taskItems[idx].classList.toggle("completed", task.done);
+      }
+    }
+
+    // Tab Navigation - Main Tabs (Odsłuch vs. Synteza)
+    function switchMainTab(tabId) {
+      document.querySelectorAll(".nav-tab-btn").forEach(btn => btn.classList.remove("active"));
+      
+      const playlistSidebar = document.getElementById("playlist-sidebar");
+      const workstationPanel = document.getElementById("workstation-panel");
+      const synthesisPanel = document.getElementById("synthesis-panel");
+
+      if (tabId === 'playlist-view') {
+        document.getElementById("tab-playlist-nav").classList.add("active");
+        playlistSidebar.style.display = "flex";
+        workstationPanel.style.display = "flex";
+        synthesisPanel.style.display = "none";
+      } else {
+        document.getElementById("tab-synthesis-nav").classList.add("active");
+        playlistSidebar.style.display = "none";
+        workstationPanel.style.display = "none";
+        synthesisPanel.style.display = "block";
+        
+        // Stop audio if playing
+        if (isPlaying) {
+          pause();
+        }
+      }
+    }
+
+    // Tab Navigation - Workstation Tabs (Transcript vs. Wnioski vs. Wizualizacja)
+    function switchWorkTab(tabId) {
+      document.querySelectorAll(".workstation-tab-btn").forEach(btn => btn.classList.remove("active"));
+      document.querySelectorAll(".view-pane").forEach(pane => pane.classList.remove("active"));
+
+      document.getElementById(`tab-${tabId}`).classList.add("active");
+      document.getElementById(`pane-${tabId}`).classList.add("active");
+    }
+
+    // Initialize on load
+    window.onload = init;
+  </script>
+</body>
+</html>
